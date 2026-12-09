@@ -32,6 +32,7 @@ whitenoise==6.8.2
 # Утилиты
 python-decouple==3.8
 python-dotenv==1.0.1
+dj-database-url==2.3.0
 
 # Для тестов
 pytest==8.3.4

@@ -1,0 +1,57 @@
+# Render Blueprint — деплой Garant.kg backend на бесплатный тариф
+# https://render.com — New → Blueprint → укажите этот репозиторий
+services:
+  - type: web
+    name: garantkg-api
+    runtime: python
+    plan: free                # бесплатно, 750 часов/мес
+    rootDir: backend
+    buildCommand: >
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --no-input &&
+      python manage.py migrate &&
+      python manage.py shell -c "from apps.accounts.models import User; User.objects.filter(phone='+996700000000').exists() or User.objects.create_superuser(phone='+996700000000', first_name='Admin', password='admin123')"
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/v1/health/
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: garantkg-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: ALLOWED_HOSTS
+        value: .onrender.com,localhost,127.0.0.1
+      - key: SECURE_SSL_REDIRECT
+        value: True
+      - key: SESSION_COOKIE_SECURE
+        value: True
+      - key: CSRF_COOKIE_SECURE
+        value: True
+      # Без Redis на free-тарифе: Celery выполняет задачи синхронно
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: True
+      - key: CELERY_BROKER_URL
+        value: memory://
+      - key: CELERY_RESULT_BACKEND
+        value: cache+memory://
+      # CORS: разрешаем запросы с публичного фронтенда
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://rustamovichkuba-sudo.github.io,http://localhost:3000,http://127.0.0.1:3000
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://rustamovichkuba-sudo.github.io
+      - key: PAYMENT_PROVIDER
+        value: fake
+      - key: PLATFORM_FEE_PERCENT
+        value: 5.0
+
+databases:
+  - name: garantkg-db
+    plan: free                # бесплатно, доступна 30 дней
+    databaseName: garantkg
+    user: garantkg

@@ -99,6 +99,14 @@ DATABASES = {
     }
 }
 
+# Render/Heroku-style DATABASE_URL (используется, если задана переменная)
+if os.getenv('DATABASE_URL'):
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.parse(
+        os.getenv('DATABASE_URL'), conn_max_age=600
+    )
+    DATABASES['default']['ATOMIC_REQUESTS'] = True
+
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -212,10 +220,20 @@ SPECTACULAR_SETTINGS = {
 
 CORS_ALLOWED_ORIGINS = os.getenv(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000'
+    'http://localhost:3000,http://127.0.0.1:3000,'
+    'https://rustamovichkuba-sudo.github.io'
 ).split(',')
 
 CORS_ALLOW_CREDENTIALS = True
+
+# Для продакшена: домены, с которых разрешены CSRF-запросы
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    'CSRF_TRUSTED_ORIGINS',
+    'https://rustamovichkuba-sudo.github.io'
+).split(',')
+
+# Без Redis (Render free) — Celery выполняет задачи синхронно
+CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_TASK_ALWAYS_EAGER', 'False') == 'True'
 
 # ==================================================
 # CELERY
