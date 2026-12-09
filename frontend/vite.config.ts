@@ -4,8 +4,8 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  // GitHub Pages: репозиторий GarantKG → сайт доступен на /GarantKG/
-  base: process.env.VITE_BASE_URL || '/GarantKG/',
+  // Netlify/локально: base = '/', GitHub Pages: base = '/GarantKG/'
+  base: process.env.VITE_BASE_URL || '/',
   server: {
     host: true,
     port: 3000,

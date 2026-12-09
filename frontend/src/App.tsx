@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
-// На GitHub Pages сайт живёт по /GarantKG/, поэтому basename нужен
-const basename = import.meta.env.VITE_BASE_URL || '/GarantKG/'
+// На Netlify base = '/', на GitHub Pages base = '/GarantKG/'
+const basename = import.meta.env.VITE_BASE_URL || '/'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import Layout from './components/layout/Layout'
 import HomePage from './pages/HomePage'
